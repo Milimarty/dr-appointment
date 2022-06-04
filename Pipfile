@@ -4,8 +4,11 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-django = "*"
+django = "==3.2"
 djangorestframework = "*"
+djoser = "*"
+django-debug-toolbar = "*"
+django-filter = "*"
 
 [dev-packages]
 
