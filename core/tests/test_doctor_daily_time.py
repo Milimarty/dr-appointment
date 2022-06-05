@@ -4,7 +4,6 @@ from rest_framework import status
 
 from appointment import settings
 from core.models import Appointment, DoctorDailyTime, Patient
-from utils.log import log
 
 
 @pytest.fixture
@@ -81,7 +80,6 @@ def doctor_appointment_list(api_client):
             endpoint += f"date={date}&"
         if appointment_status:
             endpoint += f"status={appointment_status}"
-        log(endpoint)
         return api_client.get(endpoint)
 
     return do_doctor_appointments
@@ -197,6 +195,5 @@ class TestPatientAppointments:
             )
 
         response = patient_appointments(phone_number=phone_number)
-        log(response.data.__dict__)
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 2
