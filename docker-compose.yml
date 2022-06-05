@@ -12,13 +12,6 @@ services:
       - .:/app
     env_file:
       - ./.env.prod
-#    environment:
-#      - POSTGRES_NAME=postgres
-#      - POSTGRES_USER=postgres
-#      - POSTGRES_PASSWORD=postgres
-#      - DEBUG=1
-#      - SECRET_KEY=foo
-#      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 [::1]
 
   db:
     image: postgres
@@ -27,10 +20,7 @@ services:
       - dbdata:/var/lib/mysql
     env_file:
       - ./.env.prod.db
-    environment:
-      - POSTGRES_DB=postgres
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+
 
   tests:
     build: .

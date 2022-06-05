@@ -18,6 +18,9 @@ from django.urls import path
 
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework_swagger.views import get_swagger_view
+
+schema_view = get_swagger_view(title="Doctor's appointment")
 
 urlpatterns = [
     path('api/', include('core.urls')),
@@ -25,5 +28,6 @@ urlpatterns = [
     path('auth/', include('djoser.urls')),
     path('auth/', include('djoser.urls.jwt')),
     path('__debug__/', include('debug_toolbar.urls')),
+    path('swagger/', schema_view)
 
 ]
