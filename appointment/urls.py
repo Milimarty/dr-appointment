@@ -21,8 +21,9 @@ from django.urls import path, include
 
 urlpatterns = [
     path('api/', include('core.urls')),
-    path('auth/', include('djoser.urls')),
     path('admin/', admin.site.urls),
+    path('auth/', include('djoser.urls')),
+    path('auth/', include('djoser.urls.jwt')),
     path('__debug__/', include('debug_toolbar.urls')),
 
 ]

@@ -3,7 +3,8 @@ from datetime import date
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from core.models import DoctorTime, Appointment, Patient
+from core.models import DoctorDailyTime, Appointment, Patient
+from utils.inline_serializer import inline_serializer
 
 
 class PatientSerializer(serializers.ModelSerializer):
@@ -23,10 +24,15 @@ class DoctorTimeAppointmentSerializer(serializers.ModelSerializer):
 class AppointmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Appointment
-        fields = ["id", "appointment_date", "reserved_date", "status"]
+        fields = ["id", "appointment_date", "status"]
 
 
-class CreateAppointment(serializers.ModelSerializer):
+class CreatePatientSerializer(serializers.ModelSerializer):
+    def validate(self, data):
+        if data.get('appointment') is None:
+            raise ValidationError(detail={'appointment': 'appointment is required'})
+        return data
+
     class Meta:
         model = Patient
         fields = ["id", "name", "phone_number", "appointment"]
@@ -35,22 +41,23 @@ class CreateAppointment(serializers.ModelSerializer):
         }
 
 
-class DoctorTimeSerializer(serializers.ModelSerializer):
-    appointments = DoctorTimeAppointmentSerializer(many=True, read_only=True)
-
-    def save(self, **kwargs):
-        self.validated_data['doctor'] = self.context['request'].user
-        return super().save(**kwargs)
+class DoctorDailyTimeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DoctorDailyTime
+        fields = ["id", "start_time", "end_time", "date", "appointments"]
 
     def validate(self, data):
         if data.get('date') is None:
             data['date'] = date.today()
-        db_obj = DoctorTime.objects.filter(date=data.get('date'))
+        db_obj = DoctorDailyTime.objects.filter(date=data.get('date'))
         if db_obj:
-            # TODO CHANGE ERROR TYPE
             raise ValidationError(detail={'date': 'This date is already exist'})
         return data
 
-    class Meta:
-        model = DoctorTime
-        fields = ["id", "start_time", "end_time", "date", "appointments"]
+    appointments = inline_serializer(many=True, read_only=True, fields={
+        "id": serializers.IntegerField(),
+        "appointment_date": serializers.DateTimeField(),
+        "reserved_date": serializers.DateTimeField(),
+        "status": serializers.CharField(),
+        "patient": PatientSerializer(read_only=True),
+    })

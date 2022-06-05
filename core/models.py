@@ -12,7 +12,7 @@ class User(AbstractUser):
     pass
 
 
-class DoctorTime(models.Model):
+class DoctorDailyTime(models.Model):
     doctor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     date = models.DateField(default=django.utils.timezone.now, unique=True)
     start_time = models.TimeField()
@@ -37,14 +37,14 @@ class Appointment(models.Model):
 
     appointment_date = models.DateTimeField()
     reserved_date = models.DateTimeField(null=True, default=None)
-    doctor_time = models.ForeignKey(DoctorTime, on_delete=models.SET_NULL, null=True, related_name="appointments")
+    doctor_time = models.ForeignKey(DoctorDailyTime, on_delete=models.SET_NULL, null=True, related_name="appointments")
     status = models.CharField(choices=STATUS, max_length=1, default=PENDING_STATUS)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.appointment_date}  {self.status}"
+        return f" {self.id}  {self.status}"
 
 
 class Patient(models.Model):
